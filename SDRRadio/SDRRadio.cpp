@@ -41,7 +41,7 @@ int main()
 	sdr->issue_stream_cmd(streamCommand);
 
 	// Set up sample buffer
-	size_t samples = static_cast<size_t>(rxRate); // 1 second worth of samples
+	size_t samples = rxRate; // 1 second worth of samples
 	vector<complex<float>> sampleBuffer(samples);
 
 	// Receive the samples
