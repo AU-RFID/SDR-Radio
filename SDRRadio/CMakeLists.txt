@@ -1,25 +1,36 @@
 ﻿# Intialization
-
 cmake_minimum_required(VERSION 3.8)
 project(SDRRadio)
-add_executable(SDRRadio SDRRadio.cpp SDRRadio.h)
-target_compile_features(SDRRadio PRIVATE cxx_std_17)
 
-# UHD and Boost
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED YES)
 
+set(BOOST_ROOT "C:/local/boost_1_88_0")
 set(UHD_ROOT "C:/Program Files/UHD")
-set(BOOST_ROOT "C:/local/boost_1_72_0")
-set(BOOST_LIB "${BOOST_ROOT}/lib64-msvc-14.2")
 
-target_include_directories(SDRRadio PRIVATE
-    "${UHD_ROOT}/include"
-    "${BOOST_ROOT}"
-)
+include_directories("C:/Program Files (x86)/kfr/include")
+include_directories("C:/Program Files/UHD/include")
+include_directories(${Boost_INCLUDE_DIR})
 
+find_package(Boost REQUIRED COMPONENTS system date_time)
+find_package(KFR CONFIG REQUIRED)
+
+add_executable(SDRRadio SDRRadio.cpp)
+
+
+
+
+# target_include_directories(SDRRadio PRIVATE
+#     "${UHD_ROOT}/include"
+#     "${BOOST_ROOT}"
+# )
+target_compile_options(SDRRadio PRIVATE /bigobj)
 target_link_libraries(SDRRadio PRIVATE
     "${UHD_ROOT}/lib/uhd.lib"
-    "${BOOST_LIB}/boost_system-vc142-mt-x64-1_72.lib"
-    "${BOOST_LIB}/libboost_date_time-vc142-mt-x64-1_72.lib"
+    Boost::system
+    Boost::date_time
+    kfr 
+    kfr_dsp
 )
 
 # KFR
