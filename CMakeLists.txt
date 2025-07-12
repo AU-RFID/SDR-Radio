@@ -15,7 +15,7 @@ include_directories(${Boost_INCLUDE_DIR})
 find_package(Boost REQUIRED COMPONENTS system date_time)
 find_package(KFR CONFIG REQUIRED)
 
-add_executable(SDRRadio SDRRadio.cpp)
+add_executable(SDRRadio src/SDRRadio.cpp)
 
 
 
