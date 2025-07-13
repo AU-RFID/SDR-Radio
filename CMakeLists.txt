@@ -17,13 +17,6 @@ find_package(KFR CONFIG REQUIRED)
 
 add_executable(SDRRadio src/SDRRadio.cpp)
 
-
-
-
-# target_include_directories(SDRRadio PRIVATE
-#     "${UHD_ROOT}/include"
-#     "${BOOST_ROOT}"
-# )
 target_compile_options(SDRRadio PRIVATE /bigobj)
 target_link_libraries(SDRRadio PRIVATE
     "${UHD_ROOT}/lib/uhd.lib"
