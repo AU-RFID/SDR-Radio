@@ -16,6 +16,10 @@ build
 out/
 .vs/
 kfr/
+*.wav
 
 # VS Code
 .vscode
+
+# Notes
+docs/engineering_notes.md
