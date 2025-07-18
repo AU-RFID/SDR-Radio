@@ -162,7 +162,7 @@ int main()
 	stream_cmd.stream_now = true;
 	usrp->issue_stream_cmd(stream_cmd);
 
-	size_t samples = 15e6;
+	size_t samples = 10e6;
 	std::vector<std::complex<float>> sample_buffer(samples);
 
 	std::cout << "calling uhd recv" << std::endl;
