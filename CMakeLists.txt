@@ -24,8 +24,7 @@ target_compile_options(SDRRadio PRIVATE /bigobj)
 target_link_libraries(SDRRadio PRIVATE
     ${UHD_LIBRARIES}
     ${Boost_LIBRARIES}
-    kfr 
-    kfr_dsp
+
 )
 
 # KFR
