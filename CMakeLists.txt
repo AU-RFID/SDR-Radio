@@ -14,7 +14,6 @@ include_directories("C:/Program Files/UHD/include")
 include_directories(${Boost_INCLUDE_DIR})
 
 find_package(Boost CONFIG REQUIRED COMPONENTS thread)
-find_package(KFR CONFIG REQUIRED)
 
 add_executable(SDRRadio src/SDRRadio.cpp)
 
@@ -26,13 +25,3 @@ target_link_libraries(SDRRadio PRIVATE
     ${Boost_LIBRARIES}
 
 )
-
-# KFR
-
-#add_subdirectory(kfr kfr-build-dir)
-#target_link_libraries(SDRRadio PUBLIC
-#    kfr
-#    kfr_dsp
-#    kfr_dft
-#    kfr_io
-#)
