@@ -17,7 +17,8 @@ find_package(Boost CONFIG REQUIRED COMPONENTS thread)
 add_executable(
     SDRRadio 
     src/sdr_radio.cc
-    src/audio.cc)
+    src/audio.cc
+    src/device.cc)
 
 message(STATUS "Boost libs linked: ${Boost_LIBRARIES}")
 target_compile_options(SDRRadio PRIVATE /bigobj)
