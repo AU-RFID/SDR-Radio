@@ -1,13 +1,10 @@
 ﻿#include <corecrt_math_defines.h>
 
 #include <algorithm>
-#include <chrono>
 #include <complex>
 #include <cstddef>
 #include <cstdlib>
-#include <fstream>
 #include <iostream>
-#include <thread>
 #include <uhd/stream.hpp>
 #include <uhd/types/stream_cmd.hpp>
 #include <uhd/types/tune_request.hpp>
@@ -16,13 +13,15 @@
 #include <uhd/utils/thread_priority.hpp>
 #include <vector>
 
+#include "audio.h"
+
 static constexpr double RATE = 2.06e6;      /* signals per second */
 static constexpr double FREQUENCY = 91.1e6; /* WEGL */
 static constexpr double GAIN = 100.0;
 static constexpr double BANDWIDTH =
-    2.0e6; /* bandwidth in Hz (which is in terms of signals per seconds) */
+    200e3; /* bandwidth in Hz (which is in terms of signals per seconds) */
 static constexpr int FIR_TAPS = 21;
-static constexpr double FIR_CUT = 100.0e3;
+static constexpr double FIR_CUT = 90.0e3;
 static std::vector<std::complex<float>> sample_buffer;
 uhd::usrp::multi_usrp::sptr get_device(void)
 {
@@ -108,72 +107,28 @@ void Normalize(std::vector<float> &v)
     for (float &s : v) s /= peak;
 }
 
-template <typename T>
-void write_le(std::ofstream &f, T val)
-{
-  f.write(reinterpret_cast<const char *>(&val), sizeof(T));
-}
-
-void write_wav(const std::vector<float> &samples, double fs,
-               const std::string &filename = "wegl.wav")
-{
-  const uint32_t num_samples = samples.size();
-  const uint32_t byte_rate = static_cast<uint32_t>(fs * 2);
-  const uint32_t data_size = num_samples * 2;
-  const uint32_t riffSize = 36 + data_size;
-  std::ofstream out(filename, std::ios::binary);
-  if (!out) throw std::runtime_error("can't open file");
-
-  /* RIFF header */
-  out.write("RIFF", 4);
-  write_le<uint32_t>(out, riffSize);
-  out.write("WAVE", 4);
-
-  /* fmt chunk */
-  out.write("fmt ", 4);
-  write_le<uint32_t>(out, 16);  // sub-chunk size
-  write_le<uint16_t>(out, 1);   // PCM
-  write_le<uint16_t>(out, 1);   // mono
-  write_le<uint32_t>(out, static_cast<uint32_t>(fs));
-  write_le<uint32_t>(out, byte_rate);
-  write_le<uint16_t>(out, 2);   // block align
-  write_le<uint16_t>(out, 16);  // bits per sample
-
-  /* data chunk */
-  out.write("data", 4);
-  write_le<uint32_t>(out, data_size);
-
-  /* convert float [-1,1] to int16 and write */
-  for (float s : samples)
-  {
-    int16_t v = static_cast<int16_t>(s * 32767.0f);
-    write_le<int16_t>(out, v);
-  }
-}
-
 int UHD_SAFE_MAIN(int argc, char **argv)
 {
   uhd::usrp::multi_usrp::sptr usrp = get_device();
   config_device(usrp);
-  std::cout << "RX Rate:   " << usrp->get_rx_rate() / 1e6 << " Msps\n";
-  std::cout << "RX Freq:   " << usrp->get_rx_freq() / 1e6 << " MHz\n";
-  std::cout << "RX Gain:   " << usrp->get_rx_gain() << " dB\n";
   uhd::stream_args_t stream_args("fc32");
   uhd::rx_streamer::sptr stream = usrp->get_rx_stream(stream_args);
   uhd::stream_cmd_t stream_cmd(uhd::stream_cmd_t::STREAM_MODE_START_CONTINUOUS);
   stream_cmd.stream_now = true;
   usrp->issue_stream_cmd(stream_cmd);
-  size_t samples = 30e6;
-  sample_buffer = std::vector<std::complex<float>>(samples);
-  std::cout << "calling uhd recv" << std::endl;
+  size_t sample_size = 30e6;
+  sample_buffer = std::vector<std::complex<float>>(sample_size);
   uhd::rx_metadata_t metadata;
   size_t samples_received = 0;
   size_t samples_to_recv = 7000;
-  while (samples_received < samples - samples_to_recv)
+  while (samples_received < sample_size)
   {
+    if (samples_to_recv + samples_received > sample_size)
+    {
+      samples_to_recv = sample_size - samples_received;
+    }
     samples_received += stream->recv(&sample_buffer[samples_received],
-                                           samples_to_recv, metadata, 5.0);
-    std::cout << "Received " << samples_received << " samples.\n";
+                                     samples_to_recv, metadata, 5.0);
   }
   std::cout << metadata.strerror() << std::endl;
   auto taps = make_lp_taps(RATE);
@@ -181,7 +136,7 @@ int UHD_SAFE_MAIN(int argc, char **argv)
   auto audio_raw = FmDemod(ch_filt, RATE);
   auto audio_filt = Deemph(audio_raw, RATE);
   Normalize(audio_filt);
-  write_wav(audio_filt, RATE);
+  sdr_radio::audio::WriteWav(audio_filt, RATE);
   std::cout << "WAV written: wegl.wav\n";
   return EXIT_SUCCESS;
 }
