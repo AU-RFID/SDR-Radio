@@ -1,5 +1,7 @@
 #include "device.h"
 
+#include <uhd/types/tune_request.hpp>
+
 namespace sdr_radio
 {
 namespace device
@@ -10,13 +12,13 @@ static constexpr double FREQUENCY = 91.1e6; /* WEGL */
 static constexpr double GAIN = 100.0;
 static constexpr double BANDWIDTH = 200e3;
 
-uhd::usrp::multi_usrp::sptr get_device(void)
+uhd::usrp::multi_usrp::sptr GetDevice(void)
 {
   uhd::usrp::multi_usrp::sptr usrp = uhd::usrp::multi_usrp::make("");
   return usrp;
 }
 
-void config_device(uhd::usrp::multi_usrp::sptr &usrp)
+void ConfigDevice(uhd::usrp::multi_usrp::sptr &usrp)
 {
   usrp->set_rx_rate(RATE);
   usrp->set_rx_bandwidth(BANDWIDTH);
