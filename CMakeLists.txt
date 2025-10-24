@@ -4,7 +4,7 @@ project(SDRRadio)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED YES)
 set(CMAKE_BUILD_TYPE "Release")
-
+set(CMAKE_CXX_FLAGS "/O2")
 set(Boost_DIR "C:/local/boost_1_88_0/stage/lib/cmake/Boost-1.88.0")
 set(UHD_LIBRARIES "C:/Program Files/UHD/lib/uhd.lib")
 
@@ -21,7 +21,6 @@ add_executable(
     src/device.cc
     src/filter.cc)
 
-message(STATUS "Boost libs linked: ${Boost_LIBRARIES}")
 target_compile_options(SDRRadio PRIVATE /bigobj)
 target_link_libraries(SDRRadio PRIVATE
     ${UHD_LIBRARIES}
